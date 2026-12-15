@@ -196,4 +196,50 @@ class StepDefinitions {
     void noChargingPointsAreShown() {
         assertThat(shownChargingPoints).isEmpty();
     }
+
+    // ---------- E2 Charging Point: US07 (Pascal) ----------
+
+    @Given("the Charging Point {string} at the Station {string} is {string}")
+    void theChargingPointAtTheStationIs(String chargingPointId, String stationName, String status) {
+        Station station = stationManager.getStationByName(stationName);
+        chargingPointManager.setChargingPointStatus(station, chargingPointId, ChargingPointStatus.fromLabel(status));
+    }
+
+    // US07 Set Charging Point Status
+
+    @When("the Owner sets the Charging Point Status of the Charging Point {string} at the Station {string} to {string}")
+    void theOwnerSetsTheChargingPointStatusOfTheChargingPointAtTheStationTo(String chargingPointId, String stationName, String status) {
+        Station station = stationManager.getStationByName(stationName);
+        try {
+            chargingPointManager.setChargingPointStatus(station, chargingPointId, toChargingPointStatus(status));
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @When("the Owner sets the following Charging Point Status")
+    void theOwnerSetsTheFollowingChargingPointStatus(DataTable dataTable) {
+        for (Map<String, String> row : dataTable.asMaps()) {
+            Station station = stationManager.getStationByName(row.get("station"));
+            chargingPointManager.setChargingPointStatus(station, row.get("chargingPointId"),
+                    ChargingPointStatus.fromLabel(row.get("status")));
+        }
+    }
+
+    private ChargingPointStatus toChargingPointStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        return ChargingPointStatus.fromLabel(status);
+    }
+
+    @Then("the Charging Points have the following Charging Point Status")
+    void theChargingPointsHaveTheFollowingChargingPointStatus(DataTable dataTable) {
+        for (Map<String, String> row : dataTable.asMaps()) {
+            Station station = stationManager.getStationByName(row.get("station"));
+            ChargingPoint chargingPoint = chargingPointManager.getChargingPointById(station, row.get("chargingPointId"));
+            assertThat(chargingPoint).isNotNull();
+            assertThat(chargingPoint.getStatus()).isEqualTo(ChargingPointStatus.fromLabel(row.get("status")));
+        }
+    }
 }

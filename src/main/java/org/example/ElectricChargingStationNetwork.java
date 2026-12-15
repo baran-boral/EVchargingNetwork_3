@@ -45,5 +45,13 @@ public class ElectricChargingStationNetwork {
         for (ChargingPoint chargingPoint : chargingPointManager.readChargingPoints(westbahnhof)) {
             System.out.println("  " + chargingPoint);
         }
+
+        // US07 Set Charging Point Status
+        chargingPointManager.setChargingPointStatus(westbahnhof, "ST02-CP3", ChargingPointStatus.OUT_OF_ORDER);
+        System.out.println();
+        System.out.println(westbahnhof);
+        for (ChargingPoint chargingPoint : chargingPointManager.readChargingPoints(westbahnhof)) {
+            System.out.println("  " + chargingPoint);
+        }
     }
 }
