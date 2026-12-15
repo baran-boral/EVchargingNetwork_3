@@ -7,6 +7,7 @@ public class ElectricChargingStationNetwork {
 
     private static final StationManager stationManager = new StationManager();
     private static final ChargingPointManager chargingPointManager = new ChargingPointManager();
+    private static final CustomerManager customerManager = new CustomerManager();
 
     private ElectricChargingStationNetwork() {
     }
@@ -52,6 +53,18 @@ public class ElectricChargingStationNetwork {
         System.out.println(westbahnhof);
         for (ChargingPoint chargingPoint : chargingPointManager.readChargingPoints(westbahnhof)) {
             System.out.println("  " + chargingPoint);
+        }
+
+        // US14 Create Customer Account
+        customerManager.createCustomerAccount("C01", "Anna Huber", "anna.huber@mail.at");
+        customerManager.createCustomerAccount("C02", "Lukas Gruber", "lukas.gruber@mail.at");
+        customerManager.createCustomerAccount("C03", "Sarah Wagner", "sarah.wagner@mail.at");
+        customerManager.createCustomerAccount("C04", "David Bauer", "david.bauer@mail.at");
+        customerManager.createCustomerAccount("C05", "Lena Pichler", "lena.pichler@mail.at");
+        System.out.println();
+        System.out.println("Customer Accounts:");
+        for (CustomerAccount customerAccount : customerManager.getCustomerAccounts()) {
+            System.out.println("  " + customerAccount);
         }
     }
 }

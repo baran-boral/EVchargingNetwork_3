@@ -242,4 +242,53 @@ class StepDefinitions {
             assertThat(chargingPoint.getStatus()).isEqualTo(ChargingPointStatus.fromLabel(row.get("status")));
         }
     }
+
+    // ---------- E4 Customer Account: US14 + US15 (Tunahan) ----------
+    private final CustomerManager customerManager = new CustomerManager();
+
+    @Given("the EV Charging Network has no Customer Accounts")
+    void theEvChargingNetworkHasNoCustomerAccounts() {
+        assertThat(customerManager.getCustomerAccounts()).isEmpty();
+    }
+
+    @Given("the following Customer Accounts exist")
+    void theFollowingCustomerAccountsExist(DataTable dataTable) {
+        createCustomerAccounts(dataTable);
+    }
+
+    // US14 Create Customer Account
+
+    @When("the Customer creates the Customer Account {string} with the name {string} and the email {string}")
+    void theCustomerCreatesTheCustomerAccountWithTheNameAndTheEmail(String customerId, String name, String email) {
+        try {
+            customerManager.createCustomerAccount(customerId, name, email);
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @When("the Customers create the following Customer Accounts")
+    void theCustomersCreateTheFollowingCustomerAccounts(DataTable dataTable) {
+        createCustomerAccounts(dataTable);
+    }
+
+    private void createCustomerAccounts(DataTable dataTable) {
+        for (Map<String, String> row : dataTable.asMaps()) {
+            customerManager.createCustomerAccount(row.get("customerId"), row.get("name"), row.get("email"));
+        }
+    }
+
+    @Then("the EV Charging Network has {int} Customer Account(s)")
+    void theEvChargingNetworkHasCustomerAccounts(int numberOfCustomerAccounts) {
+        assertThat(customerManager.getCustomerAccounts()).hasSize(numberOfCustomerAccounts);
+    }
+
+    @Then("the Customer Account {string} has the name {string}, the email {string} and the Prepaid Balance {double} EUR")
+    void theCustomerAccountHasTheNameTheEmailAndThePrepaidBalance(String customerId, String name, String email, double prepaidBalance) {
+        CustomerAccount customerAccount = customerManager.getCustomerAccountById(customerId);
+        assertThat(customerAccount).isNotNull();
+        assertThat(customerAccount.getName()).isEqualTo(name);
+        assertThat(customerAccount.getEmail()).isEqualTo(email);
+        assertThat(customerAccount.getPrepaidBalance()).isEqualTo(prepaidBalance);
+    }
 }
