@@ -28,6 +28,10 @@ public class ChargingPoint {
         return status;
     }
 
+    public void setStatus(ChargingPointStatus status) {
+        this.status = status;
+    }
+
     @Override
     public String toString() {
         return "Charging Point " + chargingPointId
