@@ -106,12 +106,13 @@ Feature: US-07 Set Charging Point Status
     And the Charging Point "ST08-CP1" at the Station "Meidling" has the Charging Mode "AC" and the status "Out of Order"
 
   @AC-07.6
-  Scenario Outline: AC-07.6 Reject a Charging Point Status without Charging Point or Charging Point Status
-    When the Owner sets the Charging Point Status of the Charging Point "<chargingPointId>" at the Station "Schwedenplatz" to "<status>"
+  Scenario Outline: AC-07.6 Reject an unknown Station, an unknown Charging Point or an empty Charging Point Status
+    When the Owner sets the Charging Point Status of the Charging Point "<chargingPointId>" at the Station "<station>" to "<status>"
     Then the error message "<message>" is shown
     And the Charging Point "ST04-CP1" at the Station "Schwedenplatz" has the Charging Mode "AC" and the status "Available"
 
     Examples:
-      | chargingPointId | status       | message                                       |
-      | ST04-CP9        | Out of Order | The Charging Point ST04-CP9 does not exist.   |
-      | ST04-CP1        |              | The Charging Point Status must not be empty.  |
+      | station       | chargingPointId | status       | message                                      |
+      | Donauinsel    | ST11-CP1        | Out of Order | The Station does not exist.                  |
+      | Schwedenplatz | ST04-CP9        | Out of Order | The Charging Point ST04-CP9 does not exist.  |
+      | Schwedenplatz | ST04-CP1        |              | The Charging Point Status must not be empty. |
