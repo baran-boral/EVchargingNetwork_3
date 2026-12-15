@@ -66,5 +66,11 @@ public class ElectricChargingStationNetwork {
         for (CustomerAccount customerAccount : customerManager.getCustomerAccounts()) {
             System.out.println("  " + customerAccount);
         }
+    
+
+        // US15 View Customer Account
+        System.out.println();
+        System.out.println("Customer Account C03:");
+        System.out.println("  " + customerManager.readCustomerAccount("C03"));
     }
 }
