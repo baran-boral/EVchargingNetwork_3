@@ -34,6 +34,20 @@ public class CustomerManager {
         return customerAccount;
     }
 
+    /**
+     * US15 View Customer Account
+     */
+    public CustomerAccount readCustomerAccount(String customerId) {
+        if (customerId == null || customerId.isBlank()) {
+            throw new IllegalArgumentException("The Customer ID must not be empty.");
+        }
+        CustomerAccount customerAccount = getCustomerAccountById(customerId);
+        if (customerAccount == null) {
+            throw new IllegalArgumentException("The Customer Account " + customerId + " does not exist.");
+        }
+        return customerAccount;
+    }
+
     public List<CustomerAccount> getCustomerAccounts() {
         return customerAccounts;
     }

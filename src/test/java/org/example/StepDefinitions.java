@@ -291,4 +291,37 @@ class StepDefinitions {
         assertThat(customerAccount.getEmail()).isEqualTo(email);
         assertThat(customerAccount.getPrepaidBalance()).isEqualTo(prepaidBalance);
     }
+
+    // US15 View Customer Account
+    private CustomerAccount shownCustomerAccount;
+
+    @When("the Customer views the Customer Account {string}")
+    void theCustomerViewsTheCustomerAccount(String customerId) {
+        try {
+            shownCustomerAccount = customerManager.readCustomerAccount(customerId);
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @Then("the following Customer Account is shown")
+    void theFollowingCustomerAccountIsShown(DataTable dataTable) {
+        Map<String, String> row = dataTable.asMaps().get(0);
+        assertThat(shownCustomerAccount).isNotNull();
+        assertThat(shownCustomerAccount.getCustomerId()).isEqualTo(row.get("customerId"));
+        assertThat(shownCustomerAccount.getName()).isEqualTo(row.get("name"));
+        assertThat(shownCustomerAccount.getEmail()).isEqualTo(row.get("email"));
+        assertThat(shownCustomerAccount.getPrepaidBalance()).isEqualTo(Double.parseDouble(row.get("prepaidBalance")));
+    }
+
+    @Then("the Customer Account is shown as {string}")
+    void theCustomerAccountIsShownAs(String expectedText) {
+        assertThat(shownCustomerAccount).isNotNull();
+        assertThat(shownCustomerAccount.toString()).isEqualTo(expectedText);
+    }
+
+    @Then("no Customer Account is shown")
+    void noCustomerAccountIsShown() {
+        assertThat(shownCustomerAccount).isNull();
+    }
 }
