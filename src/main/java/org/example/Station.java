@@ -3,7 +3,9 @@ package org.example;
 import java.util.ArrayList;
 import java.util.List;
 
-// TEMP placeholder for Baran's part - do not commit
+/**
+ * A Station has a name and an address and holds its Charging Points.
+ */
 public class Station {
 
     private final String name;

@@ -22,16 +22,57 @@ class StepDefinitions {
     void theScenarioPasses() {
     }
 
-    // ---------- TEMP placeholder for Baran's part - delete before commit ----------
+    // ---------- E1 Station: US01 (Baran) ----------
     private final StationManager stationManager = new StationManager();
 
     @Given("the following Stations exist")
     void theFollowingStationsExist(DataTable dataTable) {
+        createStations(dataTable);
+    }
+
+    @Given("the EV Charging Network has no Stations")
+    void theEvChargingNetworkHasNoStations() {
+        assertThat(stationManager.readStations()).isEmpty();
+    }
+
+    @Given("the Station {string} with the address {string} exists")
+    void theStationWithTheAddressExists(String name, String address) {
+        stationManager.createStation(name, address);
+    }
+
+    // US01 Create Station
+
+    @When("the Owner creates the Station {string} with the address {string}")
+    void theOwnerCreatesTheStationWithTheAddress(String name, String address) {
+        try {
+            stationManager.createStation(name, address);
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @When("the Owner creates the following Stations")
+    void theOwnerCreatesTheFollowingStations(DataTable dataTable) {
+        createStations(dataTable);
+    }
+
+    private void createStations(DataTable dataTable) {
         for (Map<String, String> row : dataTable.asMaps()) {
             stationManager.createStation(row.get("name"), row.get("address"));
         }
     }
-    // ---------- END TEMP ----------
+
+    @Then("the EV Charging Network has {int} Station(s)")
+    void theEvChargingNetworkHasStations(int numberOfStations) {
+        assertThat(stationManager.readStations()).hasSize(numberOfStations);
+    }
+
+    @Then("the Station {string} has the address {string}")
+    void theStationHasTheAddress(String name, String address) {
+        Station station = stationManager.getStationByName(name);
+        assertThat(station).isNotNull();
+        assertThat(station.getAddress()).isEqualTo(address);
+    }
 
     // shared field (also used by other team members' steps) - declare only once
     private String errorMessage;
@@ -80,7 +121,7 @@ class StepDefinitions {
     @Then("the Station {string} has {int} Charging Point(s)")
     void theStationHasChargingPoints(String stationName, int numberOfChargingPoints) {
         Station station = stationManager.getStationByName(stationName);
-        assertThat(chargingPointManager.getChargingPoints(station)).hasSize(numberOfChargingPoints);
+        assertThat(chargingPointManager.readChargingPoints(station)).hasSize(numberOfChargingPoints);
     }
 
     @Then("the Charging Point {string} at the Station {string} has the Charging Mode {string} and the status {string}")
@@ -98,7 +139,7 @@ class StepDefinitions {
         for (Map<String, String> row : rows) {
             Station station = stationManager.getStationByName(row.get("station"));
             int expected = Integer.parseInt(row.get("numberOfChargingPoints"));
-            assertThat(chargingPointManager.getChargingPoints(station)).hasSize(expected);
+            assertThat(chargingPointManager.readChargingPoints(station)).hasSize(expected);
         }
     }
 
@@ -112,7 +153,7 @@ class StepDefinitions {
     @When("the Owner views the Charging Points of the Station {string}")
     void theOwnerViewsTheChargingPointsOfTheStation(String stationName) {
         Station station = stationManager.getStationByName(stationName);
-        shownChargingPoints = chargingPointManager.getChargingPoints(station);
+        shownChargingPoints = chargingPointManager.readChargingPoints(station);
     }
 
     @Then("the following Charging Points are shown")
