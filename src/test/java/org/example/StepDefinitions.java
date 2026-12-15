@@ -22,7 +22,7 @@ class StepDefinitions {
     void theScenarioPasses() {
     }
 
-    // ---------- E1 Station: US01 (Baran) ----------
+    // ---------- E1 Station: US01 + US02 (Baran) ----------
     private final StationManager stationManager = new StationManager();
 
     @Given("the following Stations exist")
@@ -72,6 +72,29 @@ class StepDefinitions {
         Station station = stationManager.getStationByName(name);
         assertThat(station).isNotNull();
         assertThat(station.getAddress()).isEqualTo(address);
+    }
+
+    // US02 View Stations
+    private List<Station> shownStations;
+
+    @When("the Owner views the Stations")
+    void theOwnerViewsTheStations() {
+        shownStations = stationManager.readStations();
+    }
+
+    @Then("the following Stations are shown")
+    void theFollowingStationsAreShown(DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps();
+        assertThat(shownStations).hasSize(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            assertThat(shownStations.get(i).getName()).isEqualTo(rows.get(i).get("name"));
+            assertThat(shownStations.get(i).getAddress()).isEqualTo(rows.get(i).get("address"));
+        }
+    }
+
+    @Then("no Stations are shown")
+    void noStationsAreShown() {
+        assertThat(shownStations).isEmpty();
     }
 
     // shared field (also used by other team members' steps) - declare only once

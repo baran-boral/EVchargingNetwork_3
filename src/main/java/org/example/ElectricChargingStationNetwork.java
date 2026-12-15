@@ -26,6 +26,7 @@ public class ElectricChargingStationNetwork {
         stationManager.createStation("Kagran", "Wagramer Straße 94, 1220 Wien");
         stationManager.createStation("Hütteldorf", "Hütteldorfer Straße 130, 1140 Wien");
 
+        // US02 View Stations
         System.out.println();
         System.out.println("Stations:");
         for (Station station : stationManager.readStations()) {
