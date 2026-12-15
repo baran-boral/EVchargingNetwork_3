@@ -1,6 +1,10 @@
 package org.example;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.*;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,4 +22,178 @@ class StepDefinitions {
     void theScenarioPasses() {
     }
 
+    // ---------- E1 Station: US01 + US02 (Baran) ----------
+    private final StationManager stationManager = new StationManager();
+
+    @Given("the following Stations exist")
+    void theFollowingStationsExist(DataTable dataTable) {
+        createStations(dataTable);
+    }
+
+    @Given("the EV Charging Network has no Stations")
+    void theEvChargingNetworkHasNoStations() {
+        assertThat(stationManager.readStations()).isEmpty();
+    }
+
+    @Given("the Station {string} with the address {string} exists")
+    void theStationWithTheAddressExists(String name, String address) {
+        stationManager.createStation(name, address);
+    }
+
+    // US01 Create Station
+
+    @When("the Owner creates the Station {string} with the address {string}")
+    void theOwnerCreatesTheStationWithTheAddress(String name, String address) {
+        try {
+            stationManager.createStation(name, address);
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @When("the Owner creates the following Stations")
+    void theOwnerCreatesTheFollowingStations(DataTable dataTable) {
+        createStations(dataTable);
+    }
+
+    private void createStations(DataTable dataTable) {
+        for (Map<String, String> row : dataTable.asMaps()) {
+            stationManager.createStation(row.get("name"), row.get("address"));
+        }
+    }
+
+    @Then("the EV Charging Network has {int} Station(s)")
+    void theEvChargingNetworkHasStations(int numberOfStations) {
+        assertThat(stationManager.readStations()).hasSize(numberOfStations);
+    }
+
+    @Then("the Station {string} has the address {string}")
+    void theStationHasTheAddress(String name, String address) {
+        Station station = stationManager.getStationByName(name);
+        assertThat(station).isNotNull();
+        assertThat(station.getAddress()).isEqualTo(address);
+    }
+
+    // US02 View Stations
+    private List<Station> shownStations;
+
+    @When("the Owner views the Stations")
+    void theOwnerViewsTheStations() {
+        shownStations = stationManager.readStations();
+    }
+
+    @Then("the following Stations are shown")
+    void theFollowingStationsAreShown(DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps();
+        assertThat(shownStations).hasSize(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            assertThat(shownStations.get(i).getName()).isEqualTo(rows.get(i).get("name"));
+            assertThat(shownStations.get(i).getAddress()).isEqualTo(rows.get(i).get("address"));
+        }
+    }
+
+    @Then("no Stations are shown")
+    void noStationsAreShown() {
+        assertThat(shownStations).isEmpty();
+    }
+
+    // shared field (also used by other team members' steps) - declare only once
+    private String errorMessage;
+
+    // ---------- E2 Charging Point: US05 + US06 (Raschid) ----------
+    private final ChargingPointManager chargingPointManager = new ChargingPointManager();
+    private List<ChargingPoint> shownChargingPoints;
+
+    // US05 Create Charging Point per Station
+
+    @When("the Owner creates the Charging Point {string} with the Charging Mode {string} at the Station {string}")
+    void theOwnerCreatesTheChargingPointWithTheChargingModeAtTheStation(String chargingPointId, String chargingMode, String stationName) {
+        Station station = stationManager.getStationByName(stationName);
+        try {
+            chargingPointManager.createChargingPoint(station, chargingPointId, ChargingMode.valueOf(chargingMode));
+        } catch (IllegalArgumentException e) {
+            errorMessage = e.getMessage();
+        }
+    }
+
+    @Given("the Station {string} has the Charging Point {string} with the Charging Mode {string}")
+    void theStationHasTheChargingPointWithTheChargingMode(String stationName, String chargingPointId, String chargingMode) {
+        Station station = stationManager.getStationByName(stationName);
+        chargingPointManager.createChargingPoint(station, chargingPointId, ChargingMode.valueOf(chargingMode));
+    }
+
+    @When("the Owner creates the following Charging Points")
+    void theOwnerCreatesTheFollowingChargingPoints(DataTable dataTable) {
+        createChargingPoints(dataTable);
+    }
+
+    @Given("the following Charging Points exist")
+    void theFollowingChargingPointsExist(DataTable dataTable) {
+        createChargingPoints(dataTable);
+    }
+
+    private void createChargingPoints(DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps();
+        for (Map<String, String> row : rows) {
+            Station station = stationManager.getStationByName(row.get("station"));
+            chargingPointManager.createChargingPoint(station, row.get("chargingPointId"),
+                    ChargingMode.valueOf(row.get("chargingMode")));
+        }
+    }
+
+    @Then("the Station {string} has {int} Charging Point(s)")
+    void theStationHasChargingPoints(String stationName, int numberOfChargingPoints) {
+        Station station = stationManager.getStationByName(stationName);
+        assertThat(chargingPointManager.readChargingPoints(station)).hasSize(numberOfChargingPoints);
+    }
+
+    @Then("the Charging Point {string} at the Station {string} has the Charging Mode {string} and the status {string}")
+    void theChargingPointAtTheStationHasTheChargingModeAndTheStatus(String chargingPointId, String stationName, String chargingMode, String status) {
+        Station station = stationManager.getStationByName(stationName);
+        ChargingPoint chargingPoint = chargingPointManager.getChargingPointById(station, chargingPointId);
+        assertThat(chargingPoint).isNotNull();
+        assertThat(chargingPoint.getChargingMode()).isEqualTo(ChargingMode.valueOf(chargingMode));
+        assertThat(chargingPoint.getStatus()).isEqualTo(ChargingPointStatus.fromLabel(status));
+    }
+
+    @Then("the Stations have the following number of Charging Points")
+    void theStationsHaveTheFollowingNumberOfChargingPoints(DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps();
+        for (Map<String, String> row : rows) {
+            Station station = stationManager.getStationByName(row.get("station"));
+            int expected = Integer.parseInt(row.get("numberOfChargingPoints"));
+            assertThat(chargingPointManager.readChargingPoints(station)).hasSize(expected);
+        }
+    }
+
+    @Then("the error message {string} is shown")
+    void theErrorMessageIsShown(String expectedMessage) {
+        assertThat(errorMessage).isEqualTo(expectedMessage);
+    }
+
+    // US06 View Charging Points per Station
+
+    @When("the Owner views the Charging Points of the Station {string}")
+    void theOwnerViewsTheChargingPointsOfTheStation(String stationName) {
+        Station station = stationManager.getStationByName(stationName);
+        shownChargingPoints = chargingPointManager.readChargingPoints(station);
+    }
+
+    @Then("the following Charging Points are shown")
+    void theFollowingChargingPointsAreShown(DataTable dataTable) {
+        List<Map<String, String>> rows = dataTable.asMaps();
+        assertThat(shownChargingPoints).hasSize(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            Map<String, String> row = rows.get(i);
+            ChargingPoint chargingPoint = shownChargingPoints.get(i);
+            assertThat(chargingPoint.getChargingPointId()).isEqualTo(row.get("chargingPointId"));
+            assertThat(chargingPoint.getChargingMode()).isEqualTo(ChargingMode.valueOf(row.get("chargingMode")));
+            assertThat(chargingPoint.getStatus()).isEqualTo(ChargingPointStatus.fromLabel(row.get("status")));
+        }
+    }
+
+    @Then("no Charging Points are shown")
+    void noChargingPointsAreShown() {
+        assertThat(shownChargingPoints).isEmpty();
+    }
 }
