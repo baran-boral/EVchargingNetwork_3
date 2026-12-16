@@ -35,12 +35,14 @@ public class ElectricChargingStationNetwork {
         }
 
         // US05 Create Charging Point per Station
+        // Westbahnhof gets 2 AC and 1 DC Charging Point
         Station westbahnhof = stationManager.getStationByName("Westbahnhof");
         chargingPointManager.createChargingPoint(westbahnhof, "ST02-CP1", ChargingMode.AC);
         chargingPointManager.createChargingPoint(westbahnhof, "ST02-CP2", ChargingMode.AC);
         chargingPointManager.createChargingPoint(westbahnhof, "ST02-CP3", ChargingMode.DC);
 
         // US06 View Charging Points per Station
+        // prints the Station and below it all of its Charging Points (all of them are Available now)
         System.out.println();
         System.out.println(westbahnhof);
         for (ChargingPoint chargingPoint : chargingPointManager.readChargingPoints(westbahnhof)) {

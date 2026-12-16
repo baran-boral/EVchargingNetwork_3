@@ -98,14 +98,18 @@ class StepDefinitions {
     }
 
     // shared field (also used by other team members' steps) - declare only once
+    // stores the error message of the last failed action, so a Then step can check it
     private String errorMessage;
 
     // ---------- E2 Charging Point: US05 + US06 (Raschid) ----------
     private final ChargingPointManager chargingPointManager = new ChargingPointManager();
+    // result of "the Owner views the Charging Points" (US06), checked in the Then steps
     private List<ChargingPoint> shownChargingPoints;
 
     // US05 Create Charging Point per Station
 
+    // one Charging Point is created; an error (e.g. duplicate ID) is saved instead of failing the test,
+    // so the scenario can check the error message afterwards
     @When("the Owner creates the Charging Point {string} with the Charging Mode {string} at the Station {string}")
     void theOwnerCreatesTheChargingPointWithTheChargingModeAtTheStation(String chargingPointId, String chargingMode, String stationName) {
         Station station = stationManager.getStationByName(stationName);
@@ -116,6 +120,7 @@ class StepDefinitions {
         }
     }
 
+    // precondition: the Charging Point already exists (no error handling needed here)
     @Given("the Station {string} has the Charging Point {string} with the Charging Mode {string}")
     void theStationHasTheChargingPointWithTheChargingMode(String stationName, String chargingPointId, String chargingMode) {
         Station station = stationManager.getStationByName(stationName);
@@ -132,6 +137,7 @@ class StepDefinitions {
         createChargingPoints(dataTable);
     }
 
+    // used by both table steps: every table row creates one Charging Point at the Station named in that row
     private void createChargingPoints(DataTable dataTable) {
         List<Map<String, String>> rows = dataTable.asMaps();
         for (Map<String, String> row : rows) {
@@ -141,12 +147,14 @@ class StepDefinitions {
         }
     }
 
+    // (s) makes the step work for "1 Charging Point" and "3 Charging Points"
     @Then("the Station {string} has {int} Charging Point(s)")
     void theStationHasChargingPoints(String stationName, int numberOfChargingPoints) {
         Station station = stationManager.getStationByName(stationName);
         assertThat(chargingPointManager.readChargingPoints(station)).hasSize(numberOfChargingPoints);
     }
 
+    // checks Charging Mode and status of one Charging Point; a new Charging Point must be "Available"
     @Then("the Charging Point {string} at the Station {string} has the Charging Mode {string} and the status {string}")
     void theChargingPointAtTheStationHasTheChargingModeAndTheStatus(String chargingPointId, String stationName, String chargingMode, String status) {
         Station station = stationManager.getStationByName(stationName);
@@ -156,6 +164,7 @@ class StepDefinitions {
         assertThat(chargingPoint.getStatus()).isEqualTo(ChargingPointStatus.fromLabel(status));
     }
 
+    // checks the number of Charging Points for every Station in the table (2 to 5 per Station)
     @Then("the Stations have the following number of Charging Points")
     void theStationsHaveTheFollowingNumberOfChargingPoints(DataTable dataTable) {
         List<Map<String, String>> rows = dataTable.asMaps();
@@ -166,6 +175,7 @@ class StepDefinitions {
         }
     }
 
+    // compares the saved error message with the expected one
     @Then("the error message {string} is shown")
     void theErrorMessageIsShown(String expectedMessage) {
         assertThat(errorMessage).isEqualTo(expectedMessage);
@@ -173,12 +183,14 @@ class StepDefinitions {
 
     // US06 View Charging Points per Station
 
+    // the result is saved in shownChargingPoints and checked in the Then steps
     @When("the Owner views the Charging Points of the Station {string}")
     void theOwnerViewsTheChargingPointsOfTheStation(String stationName) {
         Station station = stationManager.getStationByName(stationName);
         shownChargingPoints = chargingPointManager.readChargingPoints(station);
     }
 
+    // compares the shown Charging Points with the table row by row (same number and same order)
     @Then("the following Charging Points are shown")
     void theFollowingChargingPointsAreShown(DataTable dataTable) {
         List<Map<String, String>> rows = dataTable.asMaps();
